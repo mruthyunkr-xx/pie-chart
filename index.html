@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A student marks chart with the original OpenOffice spreadsheet available to download.">
+  <title>Marks by Student</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202b37;
+      --muted: #637083;
+      --paper: #f5f7fa;
+      --card: #ffffff;
+      --line: #e2e8ef;
+      --accent: #2859c5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 15% 10%, #eaf0ff 0, transparent 35%), var(--paper);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    main { width: min(960px, calc(100% - 32px)); margin: 0 auto; padding: 48px 0 64px; }
+    .eyebrow { margin: 0 0 8px; color: var(--accent); font-size: .78rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.15rem); letter-spacing: -.045em; line-height: 1.08; }
+    .intro { margin: 12px 0 28px; max-width: 620px; color: var(--muted); }
+    .panel { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(260px, .85fr); gap: 32px; align-items: center; padding: clamp(20px, 4vw, 40px); border: 1px solid var(--line); border-radius: 24px; background: var(--card); box-shadow: 0 18px 55px #22334d12; }
+    .chart-wrap { display: grid; place-items: center; }
+    svg { display: block; width: min(100%, 360px); height: auto; overflow: visible; }
+    .center-big { fill: var(--ink); font-size: 30px; font-weight: 750; text-anchor: middle; }
+    .center-small { fill: var(--muted); font-size: 12px; text-anchor: middle; }
+    .legend { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+    .legend li { display: grid; grid-template-columns: 13px 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
+    .legend li:last-child { border-bottom: 0; }
+    .swatch { width: 12px; height: 12px; border-radius: 50%; }
+    .student { font-weight: 650; }
+    .mark { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .download-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px; border: 1px solid var(--accent); border-radius: 12px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
+    .button.secondary { background: #fff; color: var(--accent); }
+    .button:focus-visible { outline: 3px solid #91afff; outline-offset: 3px; }
+    .note { margin: 16px 0 0; color: var(--muted); font-size: .88rem; }
+    footer { margin-top: 24px; color: var(--muted); font-size: .85rem; }
+    @media (max-width: 680px) {
+      main { padding-top: 32px; }
+      .panel { grid-template-columns: 1fr; gap: 20px; }
+      .chart-wrap { order: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Class chart</p>
+    <h1>Marks by Student</h1>
+    <p class="intro">A ring chart made from the marks in the OpenOffice spreadsheet. Each entry is also listed below for easy reading.</p>
+    <section class="panel" aria-label="Student marks chart and values">
+      <div class="chart-wrap">
+        <svg id="marks-chart" viewBox="0 0 300 300" role="img" aria-labelledby="chart-title chart-desc">
+          <title id="chart-title">Marks by student ring chart</title>
+          <desc id="chart-desc">A ring chart comparing the marks for six students.</desc>
+          <circle cx="150" cy="150" r="100" fill="none" stroke="#edf0f5" stroke-width="38"></circle>
+          <g id="slices"></g>
+          <text x="150" y="145" class="center-big">478</text>
+          <text x="150" y="168" class="center-small">TOTAL MARKS</text>
+        </svg>
+      </div>
+      <div>
+        <ul class="legend" id="legend" aria-label="Marks by student"></ul>
+        <div class="download-row">
+          <a class="button" href="PIE%20CHART.ods" download>Download spreadsheet</a>
+          <a class="button secondary" href="PIE%20CHART.ods">Open spreadsheet</a>
+        </div>
+        <p class="note">The spreadsheet is the original OpenOffice file.</p>
+      </div>
+    </section>
+    <footer>Chart data from the provided spreadsheet.</footer>
+  </main>
+  <script>
+    const students = [
+      { name: "ADITHYA", marks: 56, color: "#3568d4" },
+      { name: "ADITHI", marks: 89, color: "#15a28a" },
+      { name: "THEO", marks: 69, color: "#ef9d32" },
+      { name: "JHON", marks: 98, color: "#d75669" },
+      { name: "AMY", marks: 99, color: "#8258c8" },
+      { name: "LUCIFUR", marks: 67, color: "#34a5c7" }
+    ];
+    const total = students.reduce((sum, student) => sum + student.marks, 0);
+    const radius = 100;
+    const circumference = 2 * Math.PI * radius;
+    let offset = 0;
+    const slices = document.getElementById("slices");
+    const legend = document.getElementById("legend");
+    for (const student of students) {
+      const length = circumference * student.marks / total;
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute("cx", "150");
+      circle.setAttribute("cy", "150");
+      circle.setAttribute("r", String(radius));
+      circle.setAttribute("fill", "none");
+      circle.setAttribute("stroke", student.color);
+      circle.setAttribute("stroke-width", "38");
+      circle.setAttribute("stroke-dasharray", `${length} ${circumference - length}`);
+      circle.setAttribute("stroke-dashoffset", String(-offset));
+      circle.setAttribute("transform", "rotate(-90 150 150)");
+      slices.appendChild(circle);
+      offset += length;
+
+      const item = document.createElement("li");
+      item.innerHTML = `<span class="swatch" style="background:${student.color}" aria-hidden="true"></span><span class="student">${student.name}</span><span class="mark">${student.marks}</span>`;
+      legend.appendChild(item);
+    }
+  </script>
+</body>
+</html>
